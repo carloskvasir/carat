@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+IMAGE_TAG=${1:-carat:dev}
+DOCKERFILE=${2:-Dockerfile}
+
+if command -v buildah >/dev/null 2>&1; then
+  echo "Building image with buildah: tag=$IMAGE_TAG"
+  buildah bud -f "$DOCKERFILE" -t "$IMAGE_TAG" .
+  exit $?
+fi
+
+if command -v podman >/dev/null 2>&1; then
+  echo "Buildah not found — using podman build: tag=$IMAGE_TAG"
+  podman build -f "$DOCKERFILE" -t "$IMAGE_TAG" .
+  exit $?
+fi
+
+echo "Neither buildah nor podman found. Install one to build the image locally."
+exit 2

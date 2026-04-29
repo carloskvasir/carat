@@ -1,0 +1,27 @@
+# tmp
+tmp/
+
+# Ruby
+*.gem
+*.rbc
+__pycache__/
+*.py[cod]
+*$py.class
+.bundle/
+vendor/bundle/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env.local
+.env.*.local
+.env

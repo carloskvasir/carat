@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# bin/dev - lightweight dev runner: prefers Docker Compose, falls back to local run
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+# Prefer Podman + podman compose, then Docker Compose, then docker-compose
+if command -v podman >/dev/null 2>&1 && podman compose version >/dev/null 2>&1; then
+  echo "Starting Carat with 'podman compose up' (ports -> localhost:3000)"
+  podman compose up --build
+  exit $?
+fi
+
+if command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; then
+  echo "Starting Carat with 'docker compose up' (ports -> localhost:3000)"
+  docker compose up --build
+  exit $?
+fi
+
+# fallback: try docker-compose (older CLI)
+if command -v docker-compose >/dev/null 2>&1; then
+  echo "Starting Carat with 'docker-compose up' (ports -> localhost:3000)"
+  docker-compose up --build
+  exit $?
+fi
+
+# final fallback: run locally (requires Ruby + bundler + gems installed)
+echo "container tooling not available — falling back to local run"
+# mitigate bundler multithread issues on some Ruby builds
+export BUNDLE_JOBS=${BUNDLE_JOBS:-1}
+export BUNDLE_FORCE_RUBYGEMS_URI=1
+
+if ! command -v bundle >/dev/null 2>&1; then
+  echo "Installing bundler..."
+  gem install bundler --conservative --no-document || true
+fi
+
+echo "Installing gems (BUNDLE_JOBS=$BUNDLE_JOBS)..."
+bundle config set jobs "$BUNDLE_JOBS" >/dev/null 2>&1 || true
+bundle install
+exec bundle exec puma -b tcp://0.0.0.0:3000 config.ru

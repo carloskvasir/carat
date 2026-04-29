@@ -1,0 +1,19 @@
+version: '2.4'
+
+services:
+  carat:
+    build: .
+    image: carat:dev
+    container_name: carat_dev
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      - RACK_ENV=development
+    volumes:
+      - ./:/workspace:cached
+    working_dir: /workspace
+    command: bundle exec puma -b tcp://0.0.0.0:3000 config.ru
+    mem_limit: 512m
+    tty: true

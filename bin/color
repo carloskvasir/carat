@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Helper para mudar APP_COLOR e reiniciar container em dev
+# Uso: ./bin/color <color>
+# Exemplo: ./bin/color '#228b22'
+
+if [[ $# -lt 1 ]]; then
+  echo "Usage: $0 <color>"
+  echo "Example: $0 '#228b22' or $0 blue"
+  exit 1
+fi
+
+COLOR="$1"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+# Update .env
+sed -i "s/^APP_COLOR=.*/APP_COLOR=$COLOR/" .env || printf "APP_COLOR=$COLOR\n" > .env
+
+echo "Updated .env: APP_COLOR=$COLOR"
+
+# Check if container is running
+if podman compose ps --status running carat >/dev/null 2>&1; then
+  echo "Restarting container..."
+  podman compose restart carat
+  sleep 1
+  echo "✓ Container restarted with new color"
+else
+  echo "⚠️  Container not running. Start with: ./bin/dev"
+fi
+
+# Show result
+sleep 1
+echo -e "\nVeifying color at http://localhost:3000..."
+curl -s http://localhost:3000 | grep "APP_COLOR" | sed 's/^[[:space:]]*//'

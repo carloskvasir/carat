@@ -1,0 +1,25 @@
+{
+  "name": "carat-ruby33",
+  "build": {
+    "dockerfile": "../Dockerfile"
+  },
+  "runArgs": [
+    "--memory=512m",
+    "--memory-swap=512m"
+  ],
+  "forwardPorts": [
+    3000
+  ],
+  "containerEnv": {
+    "RACK_ENV": "development",
+    "APP_COLOR": "blue"
+  },
+  "postCreateCommand": "bundle install",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "rebornix.Ruby"
+      ]
+    }
+  }
+}
