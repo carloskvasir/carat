@@ -349,4 +349,4 @@ Pull requests são bem-vindas! Siga SRE principles:
 
 ## License
 
-MIT
+MPL-2.0 LICENSE
