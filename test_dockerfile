@@ -1,0 +1,8 @@
+FROM ruby:3.3-alpine
+RUN apk add --no-cache build-base tzdata
+WORKDIR /workspace
+COPY Gemfile Gemfile.lock ./
+RUN bundle install --jobs 1 --verbose
+RUN bundle list
+COPY . .
+CMD ["bundle", "exec", "ruby", "-e", "puts 'Gems loaded OK'"]
